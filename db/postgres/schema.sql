@@ -91,6 +91,7 @@ CREATE TABLE IF NOT EXISTS staging.use (
     site_code text,
     record_type text,
     source_flag text,
+    malformed boolean NOT NULL DEFAULT false,
     PRIMARY KEY (source_file, source_row)
 );
 CREATE TABLE IF NOT EXISTS staging.rejection (

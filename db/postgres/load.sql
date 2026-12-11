@@ -1,4 +1,7 @@
 -- Run inside the same transaction that replaces staging. A bad lookup fails the refresh.
+-- Upgrade staging for databases initialized before malformed rows were flagged.
+ALTER TABLE staging.use ADD COLUMN IF NOT EXISTS malformed boolean NOT NULL DEFAULT false;
+
 CREATE OR REPLACE PROCEDURE pur.replace_snapshot()
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -55,6 +58,7 @@ BEGIN
     ), checked AS (
         SELECT t.*, c.county_id, si.site_id, p.product_id, ch.chemical_id,
             CASE
+                WHEN malformed THEN 'malformed row'
                 WHEN y IS DISTINCT FROM release_year OR u IS NULL OR u <= 0 THEN 'Invalid year or use number'
                 WHEN d IS NULL OR EXTRACT(YEAR FROM d) <> release_year THEN 'Invalid application date'
                 WHEN co IS NULL OR co NOT IN (34, 38, 49)

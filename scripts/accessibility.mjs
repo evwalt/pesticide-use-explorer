@@ -23,17 +23,29 @@ async function localAsset(path) {
 
 function checkPage(document, fixture) {
     const table = document.querySelector('.county-table');
-    const names = [...table.querySelectorAll('tbody th')].map(row => row.textContent.trim());
-    assert.deepEqual(names, fixture.counties);
+    const rows = [...table.querySelectorAll('tbody th')].map(header => [
+        header.textContent.trim(), header.parentElement.lastElementChild.textContent.trim()
+    ]);
+    assert.deepEqual(rows.map(([county]) => county), fixture.counties);
+    const weights = new Map(rows);
     if (fixture.counties.length === 0)
         assert.match(table.textContent, /No use records match/);
     const features = JSON.parse(document.querySelector('#map-data').textContent).features;
+    assert.equal(features.length, 58);
+    for (const { properties: { county, pounds } } of features) {
+        let displayed = 'Unavailable';
+        if (pounds !== null) {
+            displayed = pounds > 0 && pounds < 0.01 ? '<0.01' : pounds.toLocaleString('en-US', {
+                minimumFractionDigits: 2, maximumFractionDigits: 2, roundingMode: 'halfEven'
+            });
+        }
+        assert.equal(displayed, weights.get(county) ?? 'Unavailable', `Active ingredient pounds for ${county}`);
+    }
     const shaded = features
         .filter(({ properties }) => properties.pounds !== null)
         .map(({ properties }) => properties.county)
         .sort();
-    assert.equal(features.length, 58);
-    assert.deepEqual(shaded, [...fixture.counties].sort());
+    assert.deepEqual(shaded, rows.filter(([, weight]) => weight !== 'Unavailable').map(([county]) => county).sort());
     assert.equal(document.querySelector('#county-map').getAttribute('aria-hidden'), 'true');
     assert.equal(document.querySelector('a[href="#main"]').textContent, 'Skip to main content');
 }

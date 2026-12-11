@@ -10,14 +10,15 @@ from zipfile import ZipFile
 archive_path = Path(sys.argv[1])
 root = Path(sys.argv[2])
 with ZipFile(archive_path) as archive:
-    def rows(member):
+    def rows(member, *, county_data=False):
         with archive.open(member) as stream:
             reader = csv.DictReader(io.TextIOWrapper(stream, encoding="cp1252", newline=""))
             for number, row in enumerate(reader, start=2):
                 trailing = row.pop(None, [])
-                if any(trailing) or None in row.values():
+                malformed = any(trailing) or None in row.values()
+                if malformed and not county_data:
                     raise ValueError(f"Unexpected field count in {member}, row {number}")
-                yield number, row
+                yield number, row, malformed
 
     lookups = {
         "county": ("COUNTY", "county_cd county"),
@@ -29,7 +30,7 @@ with ZipFile(archive_path) as archive:
     for target, (source, fields) in lookups.items():
         with (root / f"{target}.csv").open("w", newline="", encoding="utf-8") as stream:
             writer = csv.writer(stream)
-            for _, row in rows(f"lookup_tables/{source}.txt"):
+            for _, row, _ in rows(f"lookup_tables/{source}.txt"):
                 if target == "product" and row["prodno"] == "-1":
                     # The archive puts the unknown sentinel's label in show_regno.
                     row["product_name"], row["show_regno"] = "UNKNOWN", ""
@@ -43,8 +44,8 @@ with ZipFile(archive_path) as archive:
         writer = csv.writer(stream)
         for county in ("34", "38", "49"):
             member = f"pur_data/udc24_{county}.txt"
-            for number, row in rows(member):
-                writer.writerow([member, number, *(row[field].strip() for field in fields)])
+            for number, row, malformed in rows(member, county_data=True):
+                writer.writerow([member, number, *((row[field] or "").strip() for field in fields), malformed])
 
 features = json.loads((root / "counties.geojson").read_text())["features"]
 with (root / "boundary.csv").open("w", newline="", encoding="utf-8") as stream:

@@ -109,7 +109,7 @@ END;
 $$;
 
 -- Exercise bad component weights, duplicate component keys, malformed years,
--- and years outside the pinned release.
+-- years outside the pinned release, and truncated source rows.
 INSERT INTO staging.use
        (source_file, source_row, report_year, use_number, product_number, chemical_code,
         chemical_lb, product_lb, treated_amount, treated_unit, application_date, county_code,
@@ -129,19 +129,24 @@ VALUES ('pur_data/udc24_34.txt', 999991, '2024', '99999991', '80', '225',
        ('pur_data/udc24_34.txt', 999997, '2023', '99999994', '80', '225',
         '1', '10', '5', 'A', '01-JAN-2024', '34', '10', 'B'),
        ('pur_data/udc24_34.txt', 999998, '2024', '99999994', '80', '2170',
+        '1', '10', '5', 'A', '01-JAN-2024', '34', '10', 'B'),
+       ('pur_data/udc24_34.txt', 1000000, '2024', '99999995', '80', '2170',
         '1', '10', '5', 'A', '01-JAN-2024', '34', '10', 'B');
+INSERT INTO staging.use (source_file, source_row, report_year, use_number, malformed)
+VALUES ('pur_data/udc24_34.txt', 999999, '2024', '99999995', true);
 
 CALL pur.replace_snapshot();
 
 DO $$
 BEGIN
     IF (SELECT array_agg(reason ORDER BY source_row) FROM staging.rejection
-        WHERE source_file = 'pur_data/udc24_34.txt' AND source_row BETWEEN 999991 AND 999998)
+        WHERE source_file = 'pur_data/udc24_34.txt' AND source_row BETWEEN 999991 AND 1000000)
         IS DISTINCT FROM ARRAY['Invalid chemical pounds', 'Another row for this application failed validation',
                                'Duplicate component code for application', 'Duplicate component code for application',
                                'Invalid year or use number', 'Another row for this application failed validation',
-                               'Invalid year or use number', 'Another row for this application failed validation']
-       OR EXISTS (SELECT FROM pur.application WHERE use_number BETWEEN 99999991 AND 99999994)
+                               'Invalid year or use number', 'Another row for this application failed validation',
+                               'malformed row', 'Another row for this application failed validation']
+       OR EXISTS (SELECT FROM pur.application WHERE use_number BETWEEN 99999991 AND 99999995)
     THEN RAISE EXCEPTION 'BR-01: procedure did not quarantine entire invalid applications with reasons'; END IF;
 END;
 $$;

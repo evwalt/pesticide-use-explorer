@@ -43,6 +43,7 @@ check_ready() {
     return 1
 }
 
+"$ROOT/scripts/db_up.sh"
 if [[ -f "$pid_file" ]]; then
     pid="$(cat "$pid_file")"
     if is_explorer "$pid"; then
@@ -59,7 +60,6 @@ export ASPNETCORE_HOSTBUILDER__RELOADCONFIGONCHANGE=false
 export DOTNET_USE_POLLING_FILE_WATCHER=1
 "$ROOT/scripts/assets.sh"
 dotnet build "$ROOT/app/Explorer.csproj" --disable-build-servers -p:UseSharedCompilation=false
-"$ROOT/scripts/db_up.sh"
 # Reinstall the load procedure so that an existing database runs the current definition.
 psql -X -q -v ON_ERROR_STOP=1 -f "$ROOT/db/postgres/load.sql"
 has_snapshot="$(psql -XAtc 'SELECT EXISTS (SELECT FROM pur.application)')"

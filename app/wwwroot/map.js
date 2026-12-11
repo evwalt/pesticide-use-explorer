@@ -15,8 +15,16 @@ try {
     });
 
     const colors = getComputedStyle(document.documentElement);
+    const labelDirections = { Sacramento: 'right', Sonoma: 'top', 'San Francisco': 'bottom' };
     const shapes = L.geoJSON(JSON.parse(data.textContent), {
         interactive: false,
+        onEachFeature({ properties: { county, pounds } }, layer) {
+            if (pounds !== null) {
+                const label = document.createElement('span');
+                label.textContent = county;
+                layer.bindTooltip(label, { permanent: true, direction: labelDirections[county] ?? 'center' });
+            }
+        },
         style({ properties: { pounds } }) {
             let band = 'none';
             if (pounds !== null) {
