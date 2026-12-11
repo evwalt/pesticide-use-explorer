@@ -1,0 +1,11 @@
+-- Relative CSV files are generated in a temporary directory by scripts/load.sh.
+TRUNCATE staging.rejection, staging.use, staging.county, staging.boundary,
+    staging.site, staging.product, staging.chemical, staging.product_chemical;
+\copy staging.county FROM 'county.csv' WITH (FORMAT csv)
+\copy staging.boundary FROM 'boundary.csv' WITH (FORMAT csv)
+\copy staging.site FROM 'site.csv' WITH (FORMAT csv)
+\copy staging.product FROM 'product.csv' WITH (FORMAT csv)
+\copy staging.chemical FROM 'chemical.csv' WITH (FORMAT csv)
+\copy staging.product_chemical FROM 'product_chemical.csv' WITH (FORMAT csv)
+\copy staging.use FROM 'use.csv' WITH (FORMAT csv)
+CALL pur.replace_snapshot();

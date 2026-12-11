@@ -1,0 +1,103 @@
+:root {
+    --ink: #162e2a;
+    --muted: #425952;
+    --canvas: #f5f6ef;
+    --line: #c6d3ca;
+    --green: #125642;
+    --map-none: #e0e9e3;
+    --map-low: #a1d6a9;
+    --map-medium: #439164;
+    --map-high: #0b5141;
+}
+
+body { background: var(--canvas); color: var(--ink); font-family: system-ui, sans-serif; }
+a { color: #104d40; text-underline-offset: .18em; }
+a:hover { color: #092f27; }
+:focus-visible {
+    outline: 3px solid #913500 !important;
+    outline-offset: 3px;
+}
+.masthead a:focus-visible { outline-color: #ffe19a !important; }
+.skip-link { position: absolute; left: 1rem; top: -10rem; z-index: 1001; padding: .75rem; background: white; }
+.skip-link:focus { top: .5rem; }
+.masthead { background: #102f28; color: #d4e6dd; }
+.masthead-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    min-height: 4rem;
+    padding-block: .6rem;
+}
+.brand { color: white; font-weight: 700; text-decoration: none; }
+.brand:hover { color: #d4e6dd; text-decoration: underline; }
+.page { padding-top: clamp(1.5rem, 4vw, 3.5rem); }
+.intro h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 750; letter-spacing: -.045em; }
+.intro p { font-size: 1.1rem; color: var(--muted); }
+.filters, .panel { border: 1px solid var(--line); border-radius: .75rem; background: #fff; }
+.filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .75fr) minmax(0, 1.25fr) auto;
+    gap: 1rem;
+    align-items: end;
+    padding: 1.1rem;
+    margin-block: 1.5rem 2.25rem;
+}
+.form-label { font-weight: 650; }
+.form-select { border-color: #778b82; color: var(--ink); }
+.filter-actions { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; }
+.apply-button { background: var(--green); color: white; font-weight: 650; }
+.apply-button:hover, .apply-button:active, .apply-button:focus-visible {
+    background: #0b3e30;
+    color: white;
+}
+h2 { font-size: 1.5rem; font-weight: 720; }
+h3 { font-size: 1.18rem; font-weight: 700; }
+.result-summary { color: var(--muted); }
+.result-summary strong { color: var(--ink); }
+.summary-separator { margin-inline: .35rem; }
+.results-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1rem; }
+.panel-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .45rem 1rem;
+    padding: 1.1rem;
+}
+.panel-header :is(h2, h3) { margin: 0; }
+#county-map { height: 20rem; background: #eff3ee; border-block: 1px solid var(--line); }
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    margin: 0;
+    padding: .85rem 1.1rem;
+    font-size: .88rem;
+}
+.legend li { display: flex; align-items: center; gap: .35rem; }
+.swatch { width: .95rem; height: .95rem; border: 1px solid #596e66; border-radius: .16rem; }
+.swatch-none { background: var(--map-none); }
+.swatch-low { background: var(--map-low); }
+.swatch-medium { background: var(--map-medium); }
+.swatch-high { background: var(--map-high); }
+.table { --bs-table-color: var(--ink); --bs-table-border-color: var(--line); margin-bottom: 0; }
+.table td, .table th { padding: .65rem .8rem; overflow-wrap: anywhere; }
+.table thead th { background: #eef4ee; }
+.table td.text-end { font-variant-numeric: tabular-nums; }
+.panel-note { padding: .9rem 1.1rem; color: var(--muted); margin-bottom: 0; }
+#map-status { margin: 0; color: var(--muted); }
+#map-status:not(:empty) { padding: .9rem 1.1rem; }
+.ingredients { margin-top: 1rem; }
+.ingredients tbody tr:last-child > * { border-bottom: 0; }
+.source-footer { color: var(--muted); padding-top: 1.5rem; padding-bottom: 1rem; }
+@media (max-width: 991px) {
+    .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .results-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 479px) {
+    .filters { grid-template-columns: minmax(0, 1fr); }
+    .table th, .table td { padding: .5rem .35rem; }
+    .county-table { font-size: .9rem; }
+}
