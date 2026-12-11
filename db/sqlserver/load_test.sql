@@ -1,3 +1,7 @@
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
 -- Run against the fresh CI database after the reporting fixture rolls back.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;

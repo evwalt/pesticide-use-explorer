@@ -1,3 +1,7 @@
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
 -- Upgrade staging in databases initialized before malformed rows were flagged.
 IF COL_LENGTH('staging.[use]', 'malformed') IS NULL
     ALTER TABLE staging.[use] ADD malformed bit NOT NULL DEFAULT (0);
