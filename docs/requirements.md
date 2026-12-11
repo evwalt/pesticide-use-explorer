@@ -8,14 +8,15 @@
 | BR-04 | Compare monthly changes in disclosed ingredient use. | Return January through December. Empty months have zero pounds. January change is null and each later value is the current month total minus the previous month total. |
 | BR-05 | Compare product pounds per treated acre by site. | Use production-agriculture record types `1`, `4`, `A`, and `B`, treated unit `A`, positive treated area, and non-null product pounds. Divide the sum of pounds by the sum of treated acres at the use grain. Repeat treatments can contribute to treated acres. |
 | BR-06 | Read and filter results with a keyboard and assistive technology. | The page has a skip link, native labeled controls, visible focus, and headings and captions for both data tables. A user can read all map values with JavaScript disabled. Record automated, visual, and VoiceOver results against Web Content Accessibility Guidelines (WCAG) 2.1 Level AA. |
-| BR-07 | Reproduce and operate the pipeline. | Fetch, load, verify, measure, back up, and restore using documented commands. A failed snapshot replacement keeps the previous release available. A clean SQL Server 2022 instance can execute the translated reporting procedures against fixtures. |
+| BR-07 | Reproduce and operate the pipeline. | Fetch, load, verify, measure, back up, and restore using documented commands. A failed snapshot replacement keeps the previous release available. The validated load runs in PostgreSQL locally, and the SQL Server 2022 job verifies the load and reporting procedures against fixtures. |
 | BR-08 | Reuse the reporting model in Power BI. | Import the reporting views at their documented grains, connect shared dimensions, and reconcile report totals and weighted rates to PostgreSQL for matching filters. |
 
 ## Verification Matrix
 
 | Requirements | Evidence |
 | --- | --- |
-| BR-01 to BR-05 | [PostgreSQL specification tests](../db/postgres/test.sql) and [SQL Server reporting fixtures](../db/sqlserver/test.sql) for BR-02 to BR-05 |
+| BR-01 | [PostgreSQL specification tests](../db/postgres/test.sql), [SQL Server load fixtures](../db/sqlserver/load_test.sql) |
+| BR-02 to BR-05 | [PostgreSQL specification tests](../db/postgres/test.sql), [SQL Server reporting fixtures](../db/sqlserver/test.sql) |
 | BR-02 and BR-06 | [Rendered-page and accessibility audit](../scripts/accessibility.mjs) and [criterion-by-criterion review](wcag.md) |
 | BR-07 | [Operating procedures](technical-manual.md) and [SQL Server workflow](../.github/workflows/sql-server.yml) |
 | BR-08 | [Power BI model and report specifications](power-bi.md) |

@@ -108,6 +108,7 @@ CREATE TABLE staging.[use] (
     site_code varchar(30),
     record_type varchar(10),
     source_flag varchar(10),
+    malformed bit NOT NULL DEFAULT (0),
     PRIMARY KEY (source_file, source_row)
 );
 CREATE TABLE staging.rejection (

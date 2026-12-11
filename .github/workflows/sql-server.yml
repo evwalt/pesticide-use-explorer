@@ -1,4 +1,4 @@
-name: SQL Server schema and reporting
+name: SQL Server schema, load, and reporting
 
 on: [push, pull_request, workflow_dispatch]
 
@@ -42,6 +42,6 @@ jobs:
 
           sqlcmd -Q 'CREATE DATABASE pur_ci'
           sqlcmd -Q 'ALTER DATABASE pur_ci SET COMPATIBILITY_LEVEL = 160'
-          for file in schema reporting test; do
+          for file in schema reporting load test load_test; do
             sqlcmd -d pur_ci < "db/sqlserver/$file.sql"
           done

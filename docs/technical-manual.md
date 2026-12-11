@@ -27,7 +27,7 @@ scripts/test.sh
 scripts/measure.sh
 ```
 
-The loader projects the selected comma-separated values (CSV) files into a temporary directory and converts the California county boundaries into World Geodetic System 1984 longitude and latitude GeoJSON. The county crosswalk derives the Federal Information Processing Standards (FIPS) county code from the source code and confirms the two county names agree. It verifies all 58 boundaries before publishing.
+The local PostgreSQL loader projects the selected comma-separated values (CSV) files into a temporary directory and converts the California county boundaries into World Geodetic System 1984 longitude and latitude GeoJSON. The county crosswalk derives the Federal Information Processing Standards (FIPS) county code from the source code and confirms the two county names agree. It verifies all 58 boundaries before publishing.
 
 An advisory transaction lock serializes refreshes. Explorer reports can read the previous snapshot while staging and the normalized data are replaced. Apply changes to the reporting definitions as a separate schema migration. The loader groups components by use number within the pinned release and validates each row's reported year. A use with any invalid or contradictory component is rejected in full, with each source row and its reason recorded in `staging.rejection`. The latest completed snapshot and its rejections become visible together. A lookup or import failure rolls back the refresh. Check exclusions with the following query.
 
@@ -63,4 +63,6 @@ Compare the restored totals to the original before switching the application con
 
 ## SQL Server Verification
 
-The SQL Server workflow creates a fresh SQL Server 2022 database, applies the DDL and reporting procedures, and runs fixtures for ranking and ties, missing months, weighted rates, and spatial joins. Geometry uses SQL Server's `geometry` type with coordinate reference identifier 4326. The test harness supplies small Well-Known Text (WKT) polygons. The archive loader targets PostgreSQL.
+The SQL Server 2022 GitHub Actions job applies the schema, reporting, and Transact-SQL (T-SQL) load scripts. Fixtures verify accepted counts, whole-application quarantine, source-row reasons, snapshot replacement, and rollback, along with rankings, monthly trends, weighted rates, and spatial joins. The local archive workflow runs the PostgreSQL implementation.
+
+In SQL Server, populate the staging tables for the 2024 release and run `EXEC pur.replace_snapshot`. Use `NULL` for absent optional amounts and set `malformed` for source records with an invalid field count. Stage all 58 county boundaries as Well-Known Text (WKT) polygons or multipolygons in longitude and latitude. The procedure uses coordinate reference identifier 4326, preserves staged county and site name capitalization, and converts amounts to the target columns' fixed decimal precision. Replace staging and publish in one transaction so that a failed refresh preserves both the snapshot and its rejection records. Clear `staging.rejection` before deleting rows from `staging.[use]`.

@@ -1,10 +1,10 @@
 # Pesticide Use Explorer
 
-Pesticide Use Explorer models California's public pesticide use records in a normalized SQL Server schema with Transact-SQL (T-SQL) stored procedures and views for county totals, ingredient rankings, monthly trends, and site-level rates. A GitHub Actions job applies the schema and runs the reporting fixtures on SQL Server 2022, and a local PostgreSQL and PostGIS implementation traces the archived release through to a filterable county map and tables.
+Pesticide Use Explorer models California's public pesticide use records in a normalized SQL Server schema with Transact-SQL (T-SQL) stored procedures and views for county totals, ingredient rankings, monthly trends, and site-level rates. A GitHub Actions job checks the validated load and reporting on SQL Server 2022. The local PostgreSQL and PostGIS implementation validates the archived release and serves a filterable county map and tables.
 
 ## Overview
 
-The [SQL Server implementation](db/sqlserver/) separates use records from their chemical components and defines reporting views for applications, disclosed ingredients, coverage, and county geometry. Its GitHub Actions job loads fixture data to check the T-SQL reports on SQL Server 2022.
+The SQL Server implementation validates staged rows, records rejection reasons for every component of an invalid application, and replaces the snapshot in one transaction. It separates use records from their chemical components and defines reporting views for applications, disclosed ingredients, coverage, and county geometry. [SQL Server implementation](db/sqlserver/).
 
 PostgreSQL runs the same relational model locally, with PostGIS for county boundaries. The web app covers 2024 use records in Sacramento, San Francisco, and Sonoma counties. Filter by county, month, and site or commodity. The county map and its data table use the same filters.
 
@@ -13,7 +13,7 @@ Source data comes from the California Department of Pesticide Regulation (DPR) a
 ## Architecture
 
 - **SQL Server.** The normalized schema stores use, product, chemical, site, and county data. T-SQL views expose the reporting data, and stored procedures use common table expressions (CTEs) and window functions for ingredient rankings and month-over-month changes. The schema uses SQL Server's `geometry` type and a spatial index for county polygons.
-- **GitHub Actions.** The [SQL Server 2022 job](.github/workflows/sql-server.yml) creates a fresh database, applies the schema and reporting scripts, and runs fixture assertions for rankings and ties, missing months and monthly changes, weighted rates, and filtered county totals and their geometry joins.
+- **GitHub Actions.** The SQL Server 2022 job creates a fresh database, applies the schema, reporting, and load scripts, and runs fixture assertions for snapshot replacement, quarantine, rankings, monthly changes, weighted rates, and filtered county totals and their geometry joins. [SQL Server 2022 job](.github/workflows/sql-server.yml).
 - **Local PostgreSQL and PostGIS.** Pinned archives feed comma-separated values (CSV) staging tables. A PostgreSQL procedure validates application and component rows, records rejections by source row, and publishes the snapshot in one transaction. PostgreSQL reporting functions use CTEs and window functions for rankings and monthly changes. PostGIS serves California county polygons.
 - **Application and Reporting.** ASP.NET Core 10 Razor Pages runs parameterized queries against local PostgreSQL. The app serves Bootstrap 5 and Leaflet locally. The Power BI model specification reuses the PostgreSQL reporting views.
 
@@ -67,7 +67,6 @@ On a 2.3 GHz Intel Core i5 Mac with 8 GB of memory running macOS 13.7.8, the Pos
 
 ## Roadmap
 
-- Record the fixture results after the first run of the SQL Server 2022 GitHub Actions job.
 - Complete Safari and VoiceOver acceptance and record the results in the WCAG review.
 - Build and reconcile the [specified report](docs/power-bi.md) in Power BI Desktop, and then publish it.
 - Extend coverage with a new pinned release and reconcile the additional counties.
@@ -77,7 +76,7 @@ On a 2.3 GHz Intel Core i5 Mac with 8 GB of memory running macOS 13.7.8, the Pos
 | Path | Contents |
 | --- | --- |
 | `db/sqlserver/` | T-SQL schema, views, stored procedures, and fixtures |
-| `.github/workflows/` | SQL Server 2022 schema and reporting job |
+| `.github/workflows/` | SQL Server 2022 schema, load, and reporting job |
 | `db/postgres/` | Schema, load procedure, reporting functions, and specification tests |
 | `app/` | Razor Pages, styles, and map |
 | `db/sources.*` | Official download URLs and source hashes |
